@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Conductor — AI assistant for Logic Pro</title>
-  <meta name="description" content="Ask anything about Logic Pro, and let Conductor handle the setup. Join the waitlist." />
+  <meta name="description" content="Ask anything about Logic Pro, and let Conductor handle the setup." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Conductor" />
   <meta property="og:title" content="Conductor" />
-  <meta property="og:description" content="Ask anything about Logic Pro, and let Conductor handle the setup. Join the waitlist." />
+  <meta property="og:description" content="Ask anything about Logic Pro, and let Conductor handle the setup." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Conductor" />
-  <meta name="twitter:description" content="Ask anything about Logic Pro, and let Conductor handle the setup. Join the waitlist." />
+  <meta name="twitter:description" content="Ask anything about Logic Pro, and let Conductor handle the setup." />
   <link rel="preload" as="image" href="media/scene/logic-clean.webp" />
 <style>
 /* Layout: one Logic window pinned to the screen. Scrolling grows it, lifts Conductor out of the
@@ -574,17 +574,27 @@ body {
   });
 })();
 
-// Waitlist signup, same as preview.html. Same answer for a new or repeat email.
+// Signup. Same answer for a new or repeat email. While the cap has room (GET /v3/waitlist/open) the
+// buttons say Download and a signup goes on to /download: under the cap the server approves it at once.
+// The check failing or slow leaves the waitlist as it is.
 (() => {
   const local = ["127.0.0.1", "localhost"].includes(location.hostname);
-  const API = local ? "http://127.0.0.1:8000" : "https://api.askconductor.ai";
   const params = new URLSearchParams(location.search);
+  // Local only: ?port=8001 points it at a second server stack (README, Previewing locally).
+  const API = local ? `http://127.0.0.1:${params.get("port") || "8000"}` : "https://api.askconductor.ai";
   let source = params.get("utm_source") || "";
   try {
     const ref = document.referrer && new URL(document.referrer).hostname;
     if (!source && ref && ref !== location.hostname) source = ref.replace(/^www\./, "");
   } catch (_) {}
   const forms = [...document.querySelectorAll("form.join")];
+  let download = false;
+  fetch(API + "/v3/waitlist/open").then((r) => r.ok && r.json()).then((d) => {
+    if (!d || d.open !== true) return;
+    download = true;
+    forms.forEach((f) => { f.querySelector("button").textContent = "Download"; });
+    document.getElementById("top-email").placeholder = "Your email, to download";
+  }).catch(() => {});
   const done = () => forms.forEach((f) => {
     f.classList.add("done");
     f.nextElementSibling.textContent = "You're on the list. We'll email you when you're in.";
@@ -613,6 +623,7 @@ body {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, source: source.slice(0, 100) || null, company: form.company.value }),
         });
+        if (r.ok && download) { location.href = "/download"; return; }
         if (r.ok) return done();
         window.conductorEvent?.("signup_error", r.status);
         msg.textContent = r.status === 429 ? "Too many tries. Try again in a bit."

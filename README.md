@@ -18,7 +18,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Then open http://127.0.0.1:8765/ (or `/privacy.html`, `/download.html`; the download page starts
 the DMG download on arrival; `/privacy-request.html` and `/privacy-request.html?t=x` for the two states of the
-privacy request page, which posts to the server on `127.0.0.1:8000`; add `&port=8001` (or `?port=8001`) to use a second stack).
+privacy request page, which posts to the server on `127.0.0.1:8000`; add `&port=8001` (or `?port=8001`) to use a second stack, on the landing page too).
 
 The landing page is `index.html`: one Logic window pinned to the screen. A scroll grows it and
 blurs it, Conductor's panel comes out of the corner, and three stops step through (Learn as you
@@ -29,7 +29,7 @@ sideways swipe. Each stop's pills pick a demo and the demos loop:
   Keybind change detection (the key-commands ask, Yes, the read, the card pressing the user's key).
 - **Conductor does the rest:** example requests (Supermassive, Mastering Assistant, Stem Splitter,
   buffer size).
-Waitlist forms in the top bar and the closing section.
+Signup forms in the top bar and the closing section (Download or waitlist, by the cap).
 
 ## Media
 
@@ -77,11 +77,16 @@ capture must keep that size or the windows land in the wrong place.
 - **Every footer carries Apple's trademark credit** ("Logic Pro is a trademark of Apple Inc., registered
   in the U.S. and other countries and regions."), as Apple's third-party guidelines ask, next to
   "Not affiliated with Apple". Keep it on any new page that names Logic Pro.
-- **The landing page has no download link** (`index.html`, waitlist since v0.4.4). Its two
-  forms post to the server's `/v3/waitlist` (`api.askconductor.ai`, or `127.0.0.1:8000` when
-  the page is served locally). The server answers the same for a new or repeat email, so the page
-  never shows who's on the list. A hidden `company` field is a honeypot. `source` is the URL's
-  `utm_source`, else the referrer's host: link socials as `?utm_source=instagram` etc.
+- **The landing page's forms sign up, then download while the cap has room** (user call 12-14).
+  On load it asks the server's `GET /v3/waitlist/open`; when `{"open": true}`, both buttons say
+  Download and a successful signup goes on to `/download` (the server approves a signup at once
+  under the cap, so the app takes that email). When full, unreachable or slow, the forms stay the
+  waitlist ("You're on the list"). The page never links to the download without a signup, so the
+  source and the funnel stay as they were. Both forms post to the server's `/v3/waitlist`
+  (`api.askconductor.ai`, or `127.0.0.1:8000` when the page is served locally; `?port=8001` for a
+  second stack). The server answers the same for a new or repeat email, so the page never shows
+  who's on the list. A hidden `company` field is a honeypot. `source` is the URL's `utm_source`,
+  else the referrer's host: link socials as `?utm_source=instagram` etc.
 - **The visit beacon waits for a look** (~2 s visible, or a scroll, tap or key), so link-preview
   fetchers and tabs opened in the background and never viewed aren't counted. It sends
   `text/plain` so the cross-origin POST needs no CORS preflight. The visitor id is in local
@@ -89,8 +94,8 @@ capture must keep that size or the windows land in the wrong place.
   after 30 minutes idle. Bots are dropped on the server, by user agent and `navigator.webdriver`.
 - **`_redirects` works on Workers static assets** (checked with `wrangler dev` 11-06: `/ig` → 302,
   the file itself isn't served).
-- **`download.html` is the only download link.** It's served at `/download`, linked only from
-  the invite email, and marked noindex. A shared link gets nobody in: the app asks for an
+- **`download.html` is the only download link.** It's served at `/download`, linked from the
+  invite email and from a landing page signup while the cap has room, and marked noindex. A shared link gets nobody in: the app asks for an
   approved email. Its `Beta vX.Y.Z` and DMG href are what the `release-client` skill's sed changes.
   The client's update popup opens it too (`DOWNLOAD_URL`).
 
