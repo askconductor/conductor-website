@@ -120,7 +120,7 @@ body {
 .topbar .msg { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 
 /* ── pinned stage ── */
-.track { position: relative; height: 400vh; }   /* 4 stops: hero, ask anything, you create, your call */
+.track { position: relative; height: 500vh; }   /* 5 stops: hero, learn, your call, skills, does the rest */
 .snap { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
 .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .shade { position: absolute; inset: 0; background: var(--shade); opacity: 0; pointer-events: none; }
@@ -159,6 +159,9 @@ body {
 .base .blurred { opacity: 0; filter: blur(6px) saturate(0.95); transform: scale(1.04); transition: opacity 0.6s ease; }
 .scene.dim .base .blurred { opacity: 1; }
 .scene.dim .base .veil { opacity: 1; }
+/* skills stop: no project open, then the project fades in */
+.base { transition: opacity 0.9s ease; }
+.scene.closed .base { opacity: 0; }
 
 /* floating windows brought up per feature */
 .fw {
@@ -255,6 +258,7 @@ body {
 .cp-input { display: flex; align-items: flex-end; gap: 4px; min-height: 38px; }  /* grows with its text, like the app's field */
 .cp-input .text { flex: 1; min-width: 0; padding: 11px 4px 11px 12px; color: #ebebf5; }
 .cp-input .text:empty::before { content: attr(data-ph); color: #86868c; }
+.cp-input .text .cmd { color: #9D4EDD; font-weight: 600; }   /* the app paints a typed command purple */
 .cp-input .text.typing::after { content: ""; display: inline-block; width: 1px; height: 14px; margin-left: 1px; background: #fff; vertical-align: -2px; }
 .cp-input .send { width: 30px; height: 30px; margin: 0 8px 4px 0; border-radius: 11px; background: rgba(123, 44, 191, 0.78); display: grid; place-items: center; flex: none; }
 .cp-input.busy .send { background: rgba(255, 255, 255, 0.10); }
@@ -374,7 +378,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-snap-type: none; }
   .guide-ring.on { animation: none; }
-  .cp-panel, .cp-pill, .cp.glide, .fw, .chip, .slide, .cursor, .base img, .base .veil, .base .blurred { transition: none !important; }
+  .cp-panel, .cp-pill, .cp.glide, .fw, .chip, .slide, .cursor, .base, .base img, .base .veil, .base .blurred { transition: none !important; }
   .pop { animation: none; }
 }
 </style>
@@ -398,7 +402,7 @@ body {
 <main>
   <section class="track" id="track" aria-label="What Conductor does">
     <div class="snap" style="top:0"></div><div class="snap" style="top:100vh"></div><div class="snap" style="top:200vh"></div>
-    <div class="snap" style="top:300vh"></div>
+    <div class="snap" style="top:300vh"></div><div class="snap" style="top:400vh"></div>
 
     <div class="stage" id="stage">
       <div class="shade" id="shade"></div>
@@ -480,7 +484,14 @@ body {
           <div class="chips" style="left:20px;bottom:44px"><span class="chip" id="c-s2-thr">Copy · Threshold → −23 dB</span></div>
         </div>
         <div class="chips" id="s2-copy-chips" style="left:600px;width:933px;top:62px;justify-content:flex-start"><span class="chip teach" id="c-s2-copy"><b>⌘D</b> · copy of Audio 1, with its plug-ins</span></div>
-        <!-- stop 3: Settings > Audio, the buffer dropdown, then 128 -->
+        <!-- skills stop: /startup's Channel EQ at defaults, after the low cut, then with the mid cut (dev capture site-skills 2026-12-14) -->
+        <div class="fw" id="sk-eq" style="left:600px;top:110px;width:933px;height:500px">
+          <img src="media/sk/eq.webp" alt="">
+          <img id="sk-eq-low" src="media/sk/eq-low.webp" alt="">
+          <img id="sk-eq-before" src="media/sk/eq-before.webp" alt="">
+          <div class="chips" style="left:20px;bottom:64px"><span class="chip" id="c-k-low">Low Cut → 150 Hz</span><span class="chip" id="c-k-mid">Peak 1 → −3 dB at 400 Hz, Q 1.4</span></div>
+        </div>
+        <!-- stop 4: Settings > Audio, the buffer dropdown, then 128 -->
         <div class="fw" id="s3-set" style="left:582px;top:92px;width:750px;height:587px">
           <img id="s3-256" src="media/s3/settings-256.webp" alt="">
           <img id="s3-open" src="media/s3/settings-open.webp" alt="" style="opacity:0">
@@ -518,7 +529,10 @@ body {
           <div class="slide" data-step="1"><h2>Learn as you create.</h2><p class="body">Explain mode gives concise answers to any question, with technical terms defined in a click. Visual pointers walk you through menu paths and settings.</p>
             <div class="asks" id="asks-1"></div>
           </div>
-          <div class="slide" data-step="3"><h2>Conductor does the rest.</h2><p class="body">Manage native and third-party plug-ins, find buried settings, and more.</p>
+          <div class="slide" data-step="4"><h2>Conductor does the rest.</h2><p class="body">Manage native and third-party plug-ins, find buried settings, and more.</p>
+            <div class="asks" id="asks-4"></div>
+          </div>
+          <div class="slide" data-step="3"><h2>Set it up once.</h2><p class="body">Save any card as a skill and run it again with a slash command. Your /startup skill is ready whenever a project opens.</p>
             <div class="asks" id="asks-3"></div>
           </div>
           <div class="slide" data-step="2"><h2>Your session, your call.</h2><p class="body">Conductor shows you every change first; one click reverts the action. Keybind changes are detected before anything runs.</p>
@@ -534,7 +548,8 @@ body {
       <nav class="dots" id="dots" aria-label="Features">
         <button type="button" data-go="1" aria-label="Learn as you create"></button>
         <button type="button" data-go="2" aria-label="Your session, your call"></button>
-        <button type="button" data-go="3" aria-label="Conductor does the rest"></button>
+        <button type="button" data-go="3" aria-label="Set it up once"></button>
+        <button type="button" data-go="4" aria-label="Conductor does the rest"></button>
       </nav>
     </div>
   </section>
@@ -655,7 +670,7 @@ body {
 // The scene.
 (() => {
   const $ = (id) => document.getElementById(id);
-  const W = 1920, H = 960, STOPS = 3;
+  const W = 1920, H = 960, STOPS = 4;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const track = $("track"), stage = $("stage"), scene = $("scene"), hero = $("hero"), shade = $("shade");
   const cp = $("cp"), msgs = $("cp-msgs"), text = $("cp-text"), cursor = $("cursor");
@@ -676,7 +691,7 @@ body {
   // Phone layout. "a": plug-in on top, Conductor under it. "b": bigger Conductor, plug-in tucked behind it.
   const PHONE = "b";
   const DESK_FEAT = PANEL.feat.slice();
-  const WINDOWS = ["w-verb", "w-master", "w-stems", "s1-zoom", "s1-comp", "s2-eq", "s2-de", "s2-comp", "s3-set"];
+  const WINDOWS = ["w-verb", "w-master", "w-stems", "s1-zoom", "s1-comp", "s2-eq", "s2-de", "s2-comp", "s3-set", "sk-eq"];
   const PLACED = ["w-eq", "w-comp", "comp-chips", "verb-chips", ...WINDOWS];
   const deskStyle = Object.fromEntries(PLACED.map((id) => [id, { left: $(id).style.left, top: $(id).style.top, width: $(id).style.width }]));
   const CHIP_SCALE = 11 / 17;   // chips read at 11px on a phone, whatever the window behind them is scaled to
@@ -879,7 +894,7 @@ body {
     const steps = c.steps.map((s, w) => [].concat(s).map((t) => `<li data-w="${w}">${++line}. ${t}</li>`).join("")).join("");
     const d = add(`<p>${c.text}</p><ol class="steps">${steps}</ol>
       <button class="act" type="button" tabindex="-1">${c.btn || "Run"}</button><div class="hint">${c.hint || "Press ↵ to run<br>Press any key to stop"}</div><div class="status"></div>`, "r card");
-    add(VOTES, "votes");
+    if (!c.local) add(VOTES, "votes");   // a skill's or /startup's card is a local reply: nothing to rate
     return d;
   }
   function cardState(c, { cur = -1, btn = null, off = false, hint = null, status = "" }) {
@@ -896,7 +911,7 @@ body {
     if (phone && (id === "w-eq" || id === "w-comp")) placeWindows();
   };
   const allLayers = ["w-eq", "w-comp", "w-verb", "w-master", "w-stems", "c-low", "c-shelf", "c-verb", "c-loud", "c-stems", "c-ratio", "c-attack", "c-release", "k-thr", "k-ratio", "k-attack", "k-release",
-    "s1-zoom", "s1-comp", "s2-eq", "s2-de", "s2-comp", "c-s2-low", "c-s2-de", "c-s2-thr", "c-s2-copy", "s3-set", "c-buffer"];
+    "s1-zoom", "s1-comp", "s2-eq", "s2-de", "s2-comp", "c-s2-low", "c-s2-de", "c-s2-thr", "c-s2-copy", "s3-set", "c-buffer", "sk-eq", "c-k-low", "c-k-mid"];
   // Explain pointer at a rect inside Logic's main window (scene pixels), caption under it like the app's
   function zoomFrame(name) {
     document.querySelectorAll(".zf").forEach((im) => { im.style.opacity = im.id === "zf-" + name ? "1" : "0"; });
@@ -931,6 +946,9 @@ body {
     $("s2-comp-before").style.opacity = "1";
     $("s3-open").style.opacity = "0";
     ["verb-after", "master-after", "stems-after"].forEach((id) => { $(id).style.opacity = "0"; });
+    $("s3-256").style.opacity = "1";
+    $("sk-eq-before").style.opacity = "1"; $("sk-eq-low").style.opacity = "1";
+    scene.classList.remove("closed");
     zoomFrame("main");
     guide(null);
     cursor.classList.remove("on");
@@ -1002,7 +1020,7 @@ body {
     ["Give me just the drums from this file", "stems"],
     ["Set the buffer size to 128", "settings"],
   ];
-  const pick = { 1: 0, 2: 0, 3: 0 };
+  const pick = { 1: 0, 2: 0, 3: 0, 4: 0 };
   const showPill = (el) => {
     el.classList.add("on");
     const row = el.parentElement;
@@ -1015,8 +1033,9 @@ body {
     $("asks-" + n).appendChild(b);
   });
   pills(1, QUESTIONS.map((c) => c.label));
-  pills(3, ACTIONS.map((a) => a[0]));
   pills(2, ["Run and Revert", "Keybind change detection"]);
+  pills(3, ["Startup skill", "Save and rerun"]);
+  pills(4, ACTIONS.map((a) => a[0]));
 
   const S1_CARD = { text: "", steps: [["Select track 1 (Audio 1)", "Click an empty Audio FX slot", "Search Compressor", "Pick Compressor"]] };
   const S1_POINTERS = [   // dev capture site-stop1 2026-11-15: in_main rects, times from Run
@@ -1049,7 +1068,7 @@ body {
   ];
   const S2_DONE_MS = 6900;
   const S2_REVERT_MS = 3000;   // compressed: the real Revert took about 20 s
-  ["s3x/verb-after", "s3x/master-after", "s3x/stems-after", "s1/main", "s1/frame-search", "s1/frame-pick", "s1/compressor", "s3/settings-open", "s3/settings-128", "s2/eq-before", "s2/eq", "s2/de", "s2/comp", "s2/comp-before"]
+  ["s3x/verb-after", "s3x/master-after", "s3x/stems-after", "s1/main", "s1/frame-search", "s1/frame-pick", "s1/compressor", "s3/settings-open", "s3/settings-128", "s2/eq-before", "s2/eq", "s2/de", "s2/comp", "s2/comp-before", "sk/eq-before", "sk/eq-low", "sk/eq"]
     .forEach((n) => { const im = new Image(); im.src = `media/${n}.webp`; });
   // stop 2, "Keybind check": dev capture site-keys 2026-11-15, Logic's key commands on the Pro Tools preset
   const KEYS = {
@@ -1062,6 +1081,7 @@ body {
   };
   // stop 2, "Run and Revert": dev capture site-stop2 2026-11-15
   async function runRevert({ wait, moveTo, click }) {
+    $("c-s2-low").textContent = "Low Cut → 80 Hz"; $("c-s2-copy").innerHTML = "<b>⌘D</b> · copy of Audio 1, with its plug-ins";
     user(S2_Q);
     const c = card(S2_CARD);
     cardState(c, { cur: 0, btn: "Run", hint: "Press ↵ to run<br>Press any key to stop" });
@@ -1113,6 +1133,97 @@ body {
     cardState(c, { cur: 0, btn: "Run", hint: "Press ↵ to run<br>Press any key to stop" });
     c.querySelector(".steps li").classList.add("cur");
   }
+  // stop 3, Skills: the user's /startup (EQ low cut and mid cut, DeEsser 2, two ⌘D copies, buffer 256),
+  // offered when a project opens, then the same steps saved as /vocals and run again. Wording is the app's
+  // (client ui/chat_commands.py); timings compressed like stop 2's.
+  const SK_CARD = { text: "", local: true, steps: [
+    ["Click an empty Audio FX slot", "Search Channel EQ", "Pick Channel EQ"],
+    "Channel EQ · Low Cut Frequency → <b>150</b>",
+    "Channel EQ · Peak 1 Frequency → <b>400</b>",
+    "Channel EQ · Peak 1 Gain → <b>-3</b>",
+    "Channel EQ · Peak 1 Q-Factor → <b>1.4</b>",
+    ["Click an empty Audio FX slot", "Search DeEsser 2", "Pick DeEsser 2"],
+    "Press <b>⌘D</b>",
+    "Press <b>⌘D</b>",
+    "Logic Pro → Settings → Audio",
+    "I/O Buffer Size",
+    "Choose 256",
+  ] };
+  // what /save prints: one line per wire step (client core/skills/summary.py)
+  const SK_SAVED = ["Add Channel EQ", "Channel EQ · Low Cut Frequency → 150", "Channel EQ · Peak 1 Frequency → 400",
+    "Channel EQ · Peak 1 Gain → -3", "Channel EQ · Peak 1 Q-Factor → 1.4", "Add DeEsser 2", "Press New Track with Duplicate Settings",
+    "Press New Track with Duplicate Settings", "Logic Pro → Settings → Audio", "I/O Buffer Size", "Choose 256"];
+  const copyChip = (n) => { $("c-s2-copy").innerHTML = n === 1 ? "<b>⌘D</b> · copy of Audio 1, with its plug-ins" : "<b>⌘D</b> · a second copy"; };
+  // ms from Run: [card step, what shows]
+  const SK_EVENTS = [
+    [0, 0, null],
+    [1300, 1, () => on("sk-eq")],
+    [2000, 2, () => { $("sk-eq-before").style.opacity = "0"; on("c-k-low"); }],
+    [2600, 3, null], [3100, 4, null],
+    [3500, 4, () => { $("sk-eq-low").style.opacity = "0"; on("c-k-mid"); }],
+    [4800, 5, () => { on("s2-de"); on("c-s2-de"); }],
+    [5400, 6, () => { copyChip(1); on("c-s2-copy"); }],
+    [6200, 7, () => { on("c-s2-copy", false); }],
+    [6500, 7, () => { copyChip(2); on("c-s2-copy"); }],
+    [7300, 8, () => { $("s3-128").style.opacity = "1"; on("s3-set"); }],
+    [8400, 9, () => { $("s3-open").style.opacity = "1"; $("s3-128").style.opacity = "0"; }],
+    [9200, 10, null],
+    [9600, 10, () => { $("s3-open").style.opacity = "0"; $("c-buffer").textContent = "I/O Buffer Size → 256"; on("c-buffer"); }],
+  ];
+  const SK_DONE_MS = 10200;
+  async function runSkill(c, { wait, moveTo, click }) {
+    cardState(c, { cur: 0, btn: "Run", hint: "Press ↵ to run<br>Press any key to stop" });
+    await wait(1600);
+    await moveTo(sceneXY(c.querySelector(".act")));
+    await click(c.querySelector(".act"));
+    cursor.classList.remove("on");
+    focusOutput(true);
+    const running = { hint: "Press any key to stop", status: "Running — hands off for a moment" };
+    let at = 0;
+    for (const [ms, k, show] of SK_EVENTS) {
+      await wait(ms - at); at = ms;
+      if (show) show();
+      cardState(c, { cur: k, ...running });
+    }
+    await wait(SK_DONE_MS - at);
+    cardState(c, { cur: -1, btn: "Revert", hint: "Press ↵ to revert", status: "Done" });
+    await wait(phone ? 2600 : 2200);
+    focusOutput(false);
+  }
+  // types a slash command, painted purple like the app's input
+  const typeCmd = async (q, wait) => {
+    const [head, ...rest] = q.split(" "), tail = rest.length ? " " + rest.join(" ") : "";
+    text.classList.add("typing");
+    for (let i = 1; i <= q.length; i++) {
+      const h = head.slice(0, i), t = tail.slice(0, Math.max(0, i - head.length));
+      text.innerHTML = `<span class="cmd">${esc(h)}</span>${esc(t)}`;
+      await wait(40 + Math.random() * 30);
+    }
+    await wait(300); text.textContent = ""; text.classList.remove("typing"); user(q);
+  };
+  async function startupSkill(h) {
+    scene.classList.add("closed");   // no project open
+    await h.wait(1200);
+    scene.classList.remove("closed"); // a project opens
+    await h.wait(1500);
+    const c = card({ ...SK_CARD, text: "A project is open, so here's /startup. Run it or ignore it." });
+    await runSkill(c, h);
+  }
+  async function saveRerun(h) {
+    // the /startup card from the project open, already run
+    const done = card({ ...SK_CARD, text: "A project is open, so here's /startup. Run it or ignore it." });
+    cardState(done, { cur: -1, btn: "Revert", hint: "Press ↵ to revert", status: "Done" });
+    await h.wait(1200);
+    await typeCmd("/save vocals", h.wait);
+    await h.wait(350);
+    add(`<p>Saved /vocals:<br>${SK_SAVED.map((t, i) => `${i + 1}. ${esc(t)}`).join("<br>")}<br><br>Type /vocals to run it.</p>`, "r");
+    await h.wait(2800);
+    await typeCmd("/vocals", h.wait);
+    await h.wait(350);
+    const c = card({ ...SK_CARD, text: "Here's /vocals. Press ↵ to run it." });
+    await runSkill(c, h);
+  }
+
   const timelines = {
     0: async () => { reset(); },
     1: async ({ wait, type, think, moveTo, click }) => {
@@ -1182,12 +1293,20 @@ body {
         await h.wait(2600);
       }
     },
-    3: async ({ wait }) => {
+    3: async (h) => {
+      for (let n = 0; n < 2; n++) {
+        const i = (pick[3] + n) % 2;
+        reset(); showPill($("ask-3-" + i)); await h.wait(400);
+        await (i === 0 ? startupSkill(h) : saveRerun(h));
+        await h.wait(2600);
+      }
+    },
+    4: async ({ wait }) => {
       for (let n = 0; n < ACTIONS.length; n++) {
-        const i = (pick[3] + n) % ACTIONS.length, [q, show] = ACTIONS[i];
+        const i = (pick[4] + n) % ACTIONS.length, [q, show] = ACTIONS[i];
         reset(); await wait(400);   // the last plug-in fades where it is before Conductor comes back
         focusOutput(false);
-        showPill($("ask-3-" + i));
+        showPill($("ask-4-" + i));
         text.classList.add("typing");
         for (let k = 1; k <= q.length; k++) { text.textContent = q.slice(0, k); await wait(14 + Math.random() * 10); }
         if (phone) await wait(300);
@@ -1199,6 +1318,7 @@ body {
         if (show === "master") { on("w-master"); await wait(900); $("master-after").style.opacity = "1"; on("c-loud"); }
         if (show === "stems") { on("w-stems"); await wait(900); $("stems-after").style.opacity = "1"; on("c-stems"); }
         if (show === "settings") {
+          $("c-buffer").textContent = "I/O Buffer Size → 128";
           on("s3-set"); await wait(1100);
           $("s3-open").style.opacity = "1"; await wait(1700);
           $("s3-128").style.opacity = "1"; $("s3-open").style.opacity = "0"; on("c-buffer");
