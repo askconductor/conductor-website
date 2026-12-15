@@ -21,12 +21,17 @@ the DMG download on arrival; `/privacy-request.html` and `/privacy-request.html?
 privacy request page, which posts to the server on `127.0.0.1:8000`; add `&port=8001` (or `?port=8001`) to use a second stack).
 
 The landing page is `index.html`: one Logic window pinned to the screen. A scroll grows it and
-blurs it, Conductor's panel comes out of the corner, and three stops step through (Learn as you
-create, Your session your call, Conductor does the rest), by scroll, the dots, the arrow keys or a
-sideways swipe. Each stop's pills pick a demo and the demos loop:
+blurs it, Conductor's panel comes out of the corner, and four stops step through (Learn as you
+create, Your session your call, Set it up once, Conductor does the rest), by scroll, the dots, the
+arrow keys or a sideways swipe. Each stop's pills pick a demo and the demos loop:
 - **Learn as you create:** Visual pointers (a guided Compressor run, Explain on) and Term definitions.
 - **Your session, your call:** Run and Revert (plug-in edits, a ⌘D copy, an edit on the copy) and
   Keybind change detection (the key-commands ask, Yes, the read, the card pressing the user's key).
+- **Set it up once (skills):** Startup skill (Logic fades out and back in as a project opens, then the
+  app's /startup offer and its card run: Channel EQ low cut and mid cut, DeEsser 2, two ⌘D copies,
+  buffer 256) and Save and rerun (`/save vocals` on that card, the app's "Saved /vocals:" reply, then
+  `/vocals` runs the same card). Wording is the app's (client `ui/chat_commands.py`); a typed command
+  is purple, like the app's input. The steps are the user's real /startup (client `dev/scenes/site-skills.toml`).
 - **Conductor does the rest:** example requests (Supermassive, Mastering Assistant, Stem Splitter,
   buffer size).
 Waitlist forms in the top bar and the closing section.
@@ -103,7 +108,7 @@ which feeds the admin Website tab (`server/app/api/README.md`, Funnel). No cooki
   same ids and `text/plain`, `?notrack` sends nothing): `download_click` (`download.html`,
   detail `auto` after 800 ms or `click`), `signup_submit` / `signup_error` (the two waitlist
   forms; detail is the form id, or the HTTP status / `network`; never the email), `demo_play`
-  (pill clicks only, detail `<stop>-<pill>`), `js_error` (detail `file:line`, no message, 3 per page
+  (pill clicks only, detail `<stop>-<pill>`; stop 3 is skills since v053, so `3-*` before it meant "does the rest"), `js_error` (detail `file:line`, no message, 3 per page
   view; errors thrown before `visit.js` loads aren't seen), `scroll_depth` (landing page, 25/50/75/100
   once each). Pages call it as `window.conductorEvent?.(...)`.
 - **No third-party analytics on the website, no PostHog** (user call 2026-11-18): only our own
