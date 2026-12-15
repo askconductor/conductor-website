@@ -199,3 +199,7 @@ deletions reaching backups and logs within ~3 months (Railway keeps logs up to 9
 they hold replies and queries; user call 2026-11-14). The EU and UK representatives (Art. 27) are
 deferred, a known gap (`legal-log.md`). None of this changes what users agree to, so no
 `DISCLAIMER_VERSION` bump.
+- **The top-left is the logo's lines plus the name** (user calls 12-14): an inline SVG in `currentColor`,
+  so it flips with light and dark, 32 px on the landing page and 30 on the others, with "Conductor"
+  beside it. The mark alone, sized to the buttons, read as a stray button; the purple square too
+  heavy. It links home on every page. Source: client `bundle/icon/logo.svg`.
