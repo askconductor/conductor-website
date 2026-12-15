@@ -29,7 +29,7 @@ arrow keys or a sideways swipe. Each stop's pills pick a demo and the demos loop
   Keybind change detection (the key-commands ask, Yes, the read, the card pressing the user's key).
 - **Set it up once (skills):** Startup skill (Logic fades out and back in as a project opens, then the
   app's /startup offer and its card run: Channel EQ low cut and mid cut, DeEsser 2, two ⌘D copies,
-  buffer 256) and Save and rerun (`/save vocals` on that card, the app's "Saved /vocals:" reply, then
+  buffer 256; Sol's real card lines from the capture) and Save and rerun (`/save vocals` on that card, the app's "Saved /vocals:" reply, then
   `/vocals` runs the same card). Wording is the app's (client `ui/chat_commands.py`); a typed command
   is purple, like the app's input. The steps are the user's real /startup (client `dev/scenes/site-skills.toml`).
 - **Conductor does the rest:** example requests (Supermassive, Mastering Assistant, Stem Splitter,
@@ -49,6 +49,8 @@ capture must keep that size or the windows land in the wrong place.
 - `s2/` (`site-stop2`, 11-15): Run and Revert's windows as they ended, plus `eq-before` and
   `comp-before` (the Compressor at defaults, from `site-stop1`) for the change landing.
 - `s3/` (`site-buffer`, 11-14/15): Settings > Audio at 256, with the dropdown open, and at 128.
+- `sk/` (`site-skills`, 12-14): /startup's Channel EQ at defaults, after the 150 Hz low cut, and with the 400 Hz cut.
+  The skills stop reuses `s2/de` and the `s3/` Settings shots (the capture's own Settings shot shows the user's devices).
 - `s3x/` (`site-verb`, `site-master`, `site-stems`, 11-15): each example's window before and after.
 
 `tools/encode-video.sh` is still there for clips (AV1 `.webm`, H.264 `.mp4`, `.webp` poster,

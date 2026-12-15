@@ -471,7 +471,7 @@ body {
         <div class="fw" id="s2-eq" style="left:600px;top:110px;width:933px;height:500px">
           <img src="media/s2/eq.webp" alt="">
           <img id="s2-eq-before" src="media/s2/eq-before.webp" alt="">
-          <div class="chips" style="left:20px;bottom:64px"><span class="chip" id="c-s2-low">Low Cut → 80 Hz</span><span class="chip" id="c-k-mid">Peak → −3 dB at 400 Hz, Q 1.4</span></div>
+          <div class="chips" style="left:20px;bottom:64px"><span class="chip" id="c-s2-low">Low Cut → 80 Hz</span></div>
         </div>
         <div class="fw" id="s2-de" style="left:630px;top:140px;width:496px;height:356px">
           <img src="media/s2/de.webp" alt="">
@@ -483,7 +483,14 @@ body {
           <div class="chips" style="left:20px;bottom:44px"><span class="chip" id="c-s2-thr">Copy · Threshold → −23 dB</span></div>
         </div>
         <div class="chips" id="s2-copy-chips" style="left:600px;width:933px;top:62px;justify-content:flex-start"><span class="chip teach" id="c-s2-copy"><b>⌘D</b> · copy of Audio 1, with its plug-ins</span></div>
-        <!-- stop 3: Settings > Audio, the buffer dropdown, then 128 -->
+        <!-- skills stop: /startup's Channel EQ at defaults, after the low cut, then with the mid cut (dev capture site-skills 2026-12-14) -->
+        <div class="fw" id="sk-eq" style="left:600px;top:110px;width:933px;height:500px">
+          <img src="media/sk/eq.webp" alt="">
+          <img id="sk-eq-low" src="media/sk/eq-low.webp" alt="">
+          <img id="sk-eq-before" src="media/sk/eq-before.webp" alt="">
+          <div class="chips" style="left:20px;bottom:64px"><span class="chip" id="c-k-low">Low Cut → 150 Hz</span><span class="chip" id="c-k-mid">Peak 1 → −3 dB at 400 Hz, Q 1.4</span></div>
+        </div>
+        <!-- stop 4: Settings > Audio, the buffer dropdown, then 128 -->
         <div class="fw" id="s3-set" style="left:582px;top:92px;width:750px;height:587px">
           <img id="s3-256" src="media/s3/settings-256.webp" alt="">
           <img id="s3-open" src="media/s3/settings-open.webp" alt="" style="opacity:0">
@@ -672,7 +679,7 @@ body {
   // Phone layout. "a": plug-in on top, Conductor under it. "b": bigger Conductor, plug-in tucked behind it.
   const PHONE = "b";
   const DESK_FEAT = PANEL.feat.slice();
-  const WINDOWS = ["w-verb", "w-master", "w-stems", "s1-zoom", "s1-comp", "s2-eq", "s2-de", "s2-comp", "s3-set"];
+  const WINDOWS = ["w-verb", "w-master", "w-stems", "s1-zoom", "s1-comp", "s2-eq", "s2-de", "s2-comp", "s3-set", "sk-eq"];
   const PLACED = ["w-eq", "w-comp", "comp-chips", "verb-chips", ...WINDOWS];
   const deskStyle = Object.fromEntries(PLACED.map((id) => [id, { left: $(id).style.left, top: $(id).style.top, width: $(id).style.width }]));
   const CHIP_SCALE = 11 / 17;   // chips read at 11px on a phone, whatever the window behind them is scaled to
@@ -892,7 +899,7 @@ body {
     if (phone && (id === "w-eq" || id === "w-comp")) placeWindows();
   };
   const allLayers = ["w-eq", "w-comp", "w-verb", "w-master", "w-stems", "c-low", "c-shelf", "c-verb", "c-loud", "c-stems", "c-ratio", "c-attack", "c-release", "k-thr", "k-ratio", "k-attack", "k-release",
-    "s1-zoom", "s1-comp", "s2-eq", "s2-de", "s2-comp", "c-s2-low", "c-s2-de", "c-s2-thr", "c-s2-copy", "s3-set", "c-buffer", "c-k-mid"];
+    "s1-zoom", "s1-comp", "s2-eq", "s2-de", "s2-comp", "c-s2-low", "c-s2-de", "c-s2-thr", "c-s2-copy", "s3-set", "c-buffer", "sk-eq", "c-k-low", "c-k-mid"];
   // Explain pointer at a rect inside Logic's main window (scene pixels), caption under it like the app's
   function zoomFrame(name) {
     document.querySelectorAll(".zf").forEach((im) => { im.style.opacity = im.id === "zf-" + name ? "1" : "0"; });
@@ -928,6 +935,7 @@ body {
     $("s3-open").style.opacity = "0";
     ["verb-after", "master-after", "stems-after"].forEach((id) => { $(id).style.opacity = "0"; });
     $("s3-256").style.opacity = "1";
+    $("sk-eq-before").style.opacity = "1"; $("sk-eq-low").style.opacity = "1";
     scene.classList.remove("closed");
     zoomFrame("main");
     guide(null);
@@ -1048,7 +1056,7 @@ body {
   ];
   const S2_DONE_MS = 6900;
   const S2_REVERT_MS = 3000;   // compressed: the real Revert took about 20 s
-  ["s3x/verb-after", "s3x/master-after", "s3x/stems-after", "s1/main", "s1/frame-search", "s1/frame-pick", "s1/compressor", "s3/settings-open", "s3/settings-128", "s2/eq-before", "s2/eq", "s2/de", "s2/comp", "s2/comp-before"]
+  ["s3x/verb-after", "s3x/master-after", "s3x/stems-after", "s1/main", "s1/frame-search", "s1/frame-pick", "s1/compressor", "s3/settings-open", "s3/settings-128", "s2/eq-before", "s2/eq", "s2/de", "s2/comp", "s2/comp-before", "sk/eq-before", "sk/eq-low", "sk/eq"]
     .forEach((n) => { const im = new Image(); im.src = `media/${n}.webp`; });
   // stop 2, "Keybind check": dev capture site-keys 2026-11-15, Logic's key commands on the Pro Tools preset
   const KEYS = {
@@ -1119,38 +1127,39 @@ body {
   const SK_CARD = { text: "", local: true, steps: [
     ["Click an empty Audio FX slot", "Search Channel EQ", "Pick Channel EQ"],
     "Channel EQ · Low Cut Frequency → <b>150</b>",
-    "Channel EQ · Peak 2 Frequency → <b>400</b>",
-    "Channel EQ · Peak 2 Gain → <b>-3</b>",
-    "Channel EQ · Peak 2 Q-Factor → <b>1.4</b>",
+    "Channel EQ · Peak 1 Frequency → <b>400</b>",
+    "Channel EQ · Peak 1 Gain → <b>-3</b>",
+    "Channel EQ · Peak 1 Q-Factor → <b>1.4</b>",
     ["Click an empty Audio FX slot", "Search DeEsser 2", "Pick DeEsser 2"],
     "Press <b>⌘D</b>",
     "Press <b>⌘D</b>",
     "Logic Pro → Settings → Audio",
-    ["I/O Buffer Size", "Choose 256"],
+    "I/O Buffer Size",
+    "Choose 256",
   ] };
   // what /save prints: one line per wire step (client core/skills/summary.py)
-  const SK_SAVED = ["Add Channel EQ on Audio 1", "Channel EQ · Low Cut Frequency → 150", "Channel EQ · Peak 2 Frequency → 400",
-    "Channel EQ · Peak 2 Gain → -3", "Channel EQ · Peak 2 Q-Factor → 1.4", "Add DeEsser 2 on Audio 1", "Press Duplicate Track",
-    "Press Duplicate Track", "Logic Pro → Settings → Audio", "I/O Buffer Size", "Choose 256"];
+  const SK_SAVED = ["Add Channel EQ", "Channel EQ · Low Cut Frequency → 150", "Channel EQ · Peak 1 Frequency → 400",
+    "Channel EQ · Peak 1 Gain → -3", "Channel EQ · Peak 1 Q-Factor → 1.4", "Add DeEsser 2", "Press New Track with Duplicate Settings",
+    "Press New Track with Duplicate Settings", "Logic Pro → Settings → Audio", "I/O Buffer Size", "Choose 256"];
   const copyChip = (n) => { $("c-s2-copy").innerHTML = n === 1 ? "<b>⌘D</b> · copy of Audio 1, with its plug-ins" : "<b>⌘D</b> · a second copy"; };
   // ms from Run: [card step, what shows]
   const SK_EVENTS = [
     [0, 0, null],
-    [1300, 1, () => on("s2-eq")],
-    [2000, 1, () => { $("s2-eq-before").style.opacity = "0"; on("c-s2-low"); }],
-    [2600, 2, null], [3100, 3, null],
-    [3600, 4, () => on("c-k-mid")],
+    [1300, 1, () => on("sk-eq")],
+    [2000, 2, () => { $("sk-eq-before").style.opacity = "0"; on("c-k-low"); }],
+    [2600, 3, null], [3100, 4, null],
+    [3500, 4, () => { $("sk-eq-low").style.opacity = "0"; on("c-k-mid"); }],
     [4800, 5, () => { on("s2-de"); on("c-s2-de"); }],
     [5400, 6, () => { copyChip(1); on("c-s2-copy"); }],
     [6200, 7, () => { on("c-s2-copy", false); }],
     [6500, 7, () => { copyChip(2); on("c-s2-copy"); }],
     [7300, 8, () => { $("s3-128").style.opacity = "1"; on("s3-set"); }],
     [8400, 9, () => { $("s3-open").style.opacity = "1"; $("s3-128").style.opacity = "0"; }],
-    [9600, 9, () => { $("s3-open").style.opacity = "0"; $("c-buffer").textContent = "I/O Buffer Size → 256"; on("c-buffer"); }],
+    [9200, 10, null],
+    [9600, 10, () => { $("s3-open").style.opacity = "0"; $("c-buffer").textContent = "I/O Buffer Size → 256"; on("c-buffer"); }],
   ];
   const SK_DONE_MS = 10200;
   async function runSkill(c, { wait, moveTo, click }) {
-    $("c-s2-low").textContent = "Low Cut → 150 Hz";
     cardState(c, { cur: 0, btn: "Run", hint: "Press ↵ to run<br>Press any key to stop" });
     await wait(1600);
     await moveTo(sceneXY(c.querySelector(".act")));
