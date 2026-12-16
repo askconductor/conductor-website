@@ -210,3 +210,7 @@ deferred, a known gap (`legal-log.md`). None of this changes what users agree to
   so it flips with light and dark, 32 px on the landing page and 30 on the others, with "Conductor"
   beside it. The mark alone, sized to the buttons, read as a stray button; the purple square too
   heavy. It links home on every page. Source: client `bundle/icon/logo.svg`.
+- **The tab icon** (`favicon.svg`, `favicon.ico` 16/32/48, `apple-touch-icon.png` 180) is the app's logo, purple
+  with white lines, linked in every page's `<head>`. Its lines are 16 (in the logo's 220 units, the file says 6)
+  like the client's small icon sizes (`make_icon.py`), since thinner ones vanish at 16 px; the 48 and the
+  180 use 10. The touch icon is a full square because iOS rounds it. Rendered with the client's venv (Qt + Pillow).
