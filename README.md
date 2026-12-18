@@ -1,9 +1,12 @@
 askconductor.ai: one page, deployed from `main` to Cloudflare (`wrangler.jsonc`). Files listed
 in `.assetsignore` (`tools/`) aren't deployed.
 
-Only `main` builds: "Builds for non-production branches" is off in the Worker's settings. Until
-2026-11-13 it was on with `npx wrangler deploy` as the version command, so every pushed branch
-went live. Preview on the local stack (below), not a pushed branch.
+Only `main` deploys the site. Until 2026-11-13 "Builds for non-production branches" was on with
+`npx wrangler deploy` as the version command, so every pushed branch went live. Since the Git link
+moved to `askconductor/conductor-website` (2026-12-18), Cloudflare's newer settings have no version
+command: branch builds go to separate Worker preview addresses, never the live site. Preview on the
+local stack (below), not a pushed branch. The repo moved from `geoffreykim566` to the `askconductor`
+org on 2026-12-18; the Cloudflare GitHub app is installed on the org for this repo only.
 
 ## Previewing locally
 
