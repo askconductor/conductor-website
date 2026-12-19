@@ -202,8 +202,8 @@ agreement (3.3(c)) bars minors without a parent's consent. There is no age gate 
 click-through agreement carries it (user call 2026-11-13).
 
 **EU and UK (user call 2026-11-13):** EU and UK people may join the beta, so the page carries
-GDPR Art. 13's items: who's responsible ("Conductor", not a person or company, until there's an
-LLC to name), the legal basis for each use, the US transfer under each provider's standard
+GDPR Art. 13's items: who's responsible (Ask Conductor Inc.,
+since 2026-12-18), the legal basis for each use, the US transfer under each provider's standard
 contractual clauses, the full rights list with a one-month answer, the right to complain, and
 deletions reaching backups and logs within ~3 months (Railway keeps logs up to 90 days and
 they hold replies and queries; user call 2026-11-14). The EU and UK representatives (Art. 27) are
@@ -217,3 +217,5 @@ deferred, a known gap (`legal-log.md`). None of this changes what users agree to
   with white lines, linked in every page's `<head>`. Its lines are 16 (in the logo's 220 units, the file says 6)
   like the client's small icon sizes (`make_icon.py`), since thinner ones vanish at 16 px; the 48 and the
   180 use 10. The touch icon is a full square because iOS rounds it. Rendered with the client's venv (Qt + Pillow).
+- **The link preview picture** (`og-image.png`, 1200×1200, `og:image` on the landing page) is the same icon as a
+  full square (user call 12-19), so the Twitter card is `summary` (square), not `summary_large_image`, which would crop it.
