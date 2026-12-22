@@ -124,7 +124,6 @@ body {
   color: var(--ink); background: var(--cue-bg); border: 1px solid var(--glass-line); border-radius: 22px;
   -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35); }
 .region::backdrop { background: rgba(0, 0, 0, 0.5); }
-.region .mark { display: block; margin: 0 auto 18px; }
 .region h2 { margin: 0 0 10px; font: 600 21px/1.3 var(--sans); letter-spacing: -0.01em; text-wrap: balance; }
 .region p { margin: 0 0 24px; font-size: 15px; line-height: 1.5; color: var(--ink-soft); text-wrap: balance; }
 .region button { height: 44px; width: 100%; border: 0; border-radius: 12px; background: var(--btn); color: var(--btn-ink); font: 600 15px var(--sans); cursor: pointer; }
@@ -599,7 +598,6 @@ body {
 </main>
 
 <dialog class="region" id="region" aria-labelledby="region-title" aria-describedby="region-text">
-  <svg class="mark" width="40" height="40" viewBox="-86 -86 172 172" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle r="80"/><path d="M-80 0H80M0 0V80M0 0L-56.57 56.57M0 0L56.57 56.57"/></g></svg>
   <h2 id="region-title">Conductor isn't available in your country yet.</h2>
   <p id="region-text">You're still welcome to look around and see how it works.</p>
   <form method="dialog"><button autofocus>Got it</button></form>
