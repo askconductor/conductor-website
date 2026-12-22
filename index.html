@@ -613,7 +613,14 @@ body {
   } catch (_) {}
   const forms = [...document.querySelectorAll("form.join")];
   let download = false;
+  // Where Conductor isn't offered (the server decides by country), the forms give way to a line.
+  const unavailable = () => forms.forEach((f) => {
+    f.classList.add("done");
+    f.nextElementSibling.textContent = "Conductor isn't available in the EU or UK yet.";
+    f.nextElementSibling.classList.remove("err");
+  });
   fetch(API + "/v3/waitlist/open").then((r) => r.ok && r.json()).then((d) => {
+    if (d && d.available === false) return unavailable();
     if (!d || d.open !== true) return;
     download = true;
     forms.forEach((f) => { f.querySelector("button").textContent = "Download"; });
@@ -649,6 +656,7 @@ body {
         });
         if (r.ok && download) { location.href = "/download"; return; }
         if (r.ok) return done();
+        if (r.status === 403) return unavailable();
         window.conductorEvent?.("signup_error", r.status);
         msg.textContent = r.status === 429 ? "Too many tries. Try again in a bit."
           : r.status === 422 ? "Enter a valid email address." : "Something went wrong. Try again.";
