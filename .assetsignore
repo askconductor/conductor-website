@@ -1,3 +1,6 @@
 .git
 .wrangler
 tools
+README.md
+wrangler.jsonc
+.gitignore
