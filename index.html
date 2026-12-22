@@ -616,7 +616,7 @@ body {
   // Where Conductor isn't offered (the server decides by country), the forms give way to a line.
   const unavailable = () => forms.forEach((f) => {
     f.classList.add("done");
-    f.nextElementSibling.textContent = "Conductor isn't available in the EU or UK yet.";
+    f.nextElementSibling.textContent = "Conductor isn't available in your country yet.";
     f.nextElementSibling.classList.remove("err");
   });
   fetch(API + "/v3/waitlist/open").then((r) => r.ok && r.json()).then((d) => {
